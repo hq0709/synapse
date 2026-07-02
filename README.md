@@ -4,6 +4,7 @@ Official implementation of
 
 > **SYNAPSE: Empowering LLM Agents with Episodic-Semantic Memory via
 > Spreading Activation**
+> *Findings of the Association for Computational Linguistics: ACL 2026*
 
 evaluated on the **[LoCoMo](https://github.com/snap-research/locomo)**
 long-term conversational-memory benchmark (10 conversations, ~600 turns each,
@@ -164,11 +165,12 @@ reading of the paper's formulas; each is supported by a runnable diagnostic
 If you use this code, please cite the paper:
 
 ```bibtex
-@article{jiang2026synapse,
-  title   = {SYNAPSE: Empowering LLM Agents with Episodic-Semantic Memory via Spreading Activation},
-  author  = {Jiang, Hanqi and Chen, Junhao and Pan, Yi and Chen, Ling and You, Weihang and Zhou, Yifan and Zhang, Ruidong and Abate, Yohannes and Liu, Tianming},
-  year    = {2026},
-  note    = {Under review}
+@inproceedings{jiang2026synapse,
+  title     = {{SYNAPSE}: Empowering {LLM} Agents with Episodic-Semantic Memory via Spreading Activation},
+  author    = {Jiang, Hanqi and Chen, Junhao and Pan, Yi and Chen, Ling and You, Weihang and Zhou, Yifan and Zhang, Ruidong and Abate, Yohannes and Liu, Tianming},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
+  year      = {2026},
+  publisher = {Association for Computational Linguistics}
 }
 ```
 
