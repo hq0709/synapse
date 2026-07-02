@@ -1,0 +1,70 @@
+{
+  "tag": "ablation_vectors-only",
+  "metrics": {
+    "per_category": {
+      "Single-Hop": {
+        "n": 282,
+        "f1": 22.14,
+        "bleu1": 18.21
+      },
+      "Temporal": {
+        "n": 321,
+        "f1": 21.81,
+        "bleu1": 16.68
+      },
+      "Open-Domain": {
+        "n": 96,
+        "f1": 12.66,
+        "bleu1": 9.04
+      },
+      "Multi-Hop": {
+        "n": 841,
+        "f1": 40.58,
+        "bleu1": 33.44
+      },
+      "Adversarial": {
+        "n": 446,
+        "f1": 1.57,
+        "bleu1": 1.57
+      }
+    },
+    "weighted": {
+      "f1": 31.55,
+      "bleu1": 25.64,
+      "n": 1540
+    }
+  },
+  "config": {
+    "embed_model": "all-MiniLM-L6-v2",
+    "embed_dim": 384,
+    "llm_model": "gpt-4o-mini",
+    "llm_temperature": 0.1,
+    "consolidation_interval_N": 5,
+    "tau_dup": 0.92,
+    "ema_alpha": 0.5,
+    "edge_prune_topK": 15,
+    "abstraction_weight": 0.8,
+    "temporal_weight": 1.0,
+    "dormancy_eps": 0.01,
+    "dormancy_windows_W": 10,
+    "max_nodes": 10000,
+    "alpha": 1.0,
+    "spreading_S": 0.8,
+    "node_decay_delta": 0.5,
+    "temporal_rho": 0.01,
+    "inhibition_beta": 0.15,
+    "inhibition_M": 7,
+    "steepness_gamma": 5.0,
+    "threshold_theta": 0.5,
+    "propagation_T": 3,
+    "anchor_topk_lexical": 15,
+    "anchor_topk_semantic": 15,
+    "lambda_semantic": 1.0,
+    "lambda_activation": 0.0,
+    "lambda_structural": 0.0,
+    "retrieval_topk": 30,
+    "tau_gate": 0.12,
+    "enable_gating": false,
+    "qa_mode": "plain"
+  }
+}

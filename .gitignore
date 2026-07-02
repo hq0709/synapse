@@ -1,0 +1,19 @@
+# secrets
+.env
+
+# environments & caches
+.venv/
+cache/
+__pycache__/
+*.pyc
+
+# run artifacts (raw predictions & logs are large / user-specific;
+# small summary JSONs in results/ are kept for reference)
+results/**/*.jsonl
+results/*.jsonl
+logs/
+
+# data (download via scripts/download_data.py; not redistributed)
+data/
+
+.DS_Store

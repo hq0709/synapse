@@ -1,0 +1,27 @@
+[project]
+name = "synapse-memory"
+version = "0.1.0"
+description = "Reproduction of SYNAPSE: episodic-semantic memory for LLM agents via spreading activation, evaluated on LoCoMo"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scikit-learn",
+    "sentence-transformers",
+    "torch",
+    "openai>=1.0",
+    "networkx",
+    "rank_bm25",
+    "nltk",
+    "regex",
+    "tqdm",
+    "python-dotenv",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["synapse"]

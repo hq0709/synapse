@@ -1,0 +1,25 @@
+{
+  "per_category": {
+    "Single-Hop": {
+      "n": 282,
+      "judge": 49.3
+    },
+    "Multi-Hop": {
+      "n": 841,
+      "judge": 73.6
+    },
+    "Open-Domain": {
+      "n": 96,
+      "judge": 24.9
+    },
+    "Temporal": {
+      "n": 321,
+      "judge": 33.7
+    },
+    "Adversarial": {
+      "n": 446,
+      "judge": 80.7
+    }
+  },
+  "overall_1_4": 57.8
+}

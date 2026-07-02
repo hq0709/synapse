@@ -1,0 +1,78 @@
+{
+  "tag": "fair",
+  "n_convs": 10,
+  "n_qa": 1986,
+  "config": {
+    "embed_model": "all-MiniLM-L6-v2",
+    "embed_dim": 384,
+    "llm_model": "gpt-4o-mini",
+    "llm_temperature": 0.1,
+    "consolidation_interval_N": 5,
+    "tau_dup": 0.92,
+    "ema_alpha": 0.5,
+    "edge_prune_topK": 15,
+    "abstraction_weight": 0.8,
+    "temporal_weight": 1.0,
+    "dormancy_eps": 0.01,
+    "dormancy_windows_W": 10,
+    "max_nodes": 10000,
+    "alpha": 1.0,
+    "spreading_S": 0.8,
+    "node_decay_delta": 0.5,
+    "temporal_rho": 0.01,
+    "inhibition_beta": 0.15,
+    "inhibition_M": 7,
+    "steepness_gamma": 5.0,
+    "threshold_theta": 0.5,
+    "propagation_T": 3,
+    "anchor_topk_lexical": 15,
+    "anchor_topk_semantic": 15,
+    "lambda_semantic": 0.5,
+    "lambda_activation": 0.3,
+    "lambda_structural": 0.2,
+    "retrieval_topk": 30,
+    "tau_gate": 0.12,
+    "enable_gating": false,
+    "enable_verification": true
+  },
+  "assoc_threshold": 0.5,
+  "metrics": {
+    "per_category": {
+      "Single-Hop": {
+        "n": 282,
+        "f1": 21.42,
+        "bleu1": 16.24
+      },
+      "Temporal": {
+        "n": 321,
+        "f1": 15.05,
+        "bleu1": 12.7
+      },
+      "Open-Domain": {
+        "n": 96,
+        "f1": 5.11,
+        "bleu1": 3.12
+      },
+      "Multi-Hop": {
+        "n": 841,
+        "f1": 46.49,
+        "bleu1": 39.41
+      },
+      "Adversarial": {
+        "n": 446,
+        "f1": 92.83,
+        "bleu1": 92.83
+      }
+    },
+    "weighted": {
+      "f1": 32.77,
+      "bleu1": 27.34,
+      "n": 1540
+    }
+  },
+  "elapsed_sec": 1132.9,
+  "llm_calls": 3142,
+  "llm_cache_hits": 23,
+  "prompt_tokens": 3183645,
+  "completion_tokens": 330949
+}

@@ -1,0 +1,11 @@
+numpy
+scikit-learn
+sentence-transformers
+torch
+openai>=1.0
+networkx
+rank_bm25
+nltk
+regex
+tqdm
+python-dotenv
