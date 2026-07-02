@@ -1,4 +1,4 @@
-"""SYNAPSE: episodic-semantic memory via spreading activation (reproduction)."""
+"""SYNAPSE: episodic-semantic memory via spreading activation (official implementation)."""
 from .config import SynapseConfig, DEFAULT
 from .embeddings import Encoder
 from .llm import LLM

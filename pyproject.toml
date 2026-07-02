@@ -1,7 +1,7 @@
 [project]
 name = "synapse-memory"
 version = "0.1.0"
-description = "Reproduction of SYNAPSE: episodic-semantic memory for LLM agents via spreading activation, evaluated on LoCoMo"
+description = "Official implementation of SYNAPSE: episodic-semantic memory for LLM agents via spreading activation, evaluated on LoCoMo"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

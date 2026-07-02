@@ -1,4 +1,4 @@
-"""Diagnostic 1 — activation read-out comparison (supports RESULTS.md finding 1).
+"""Diagnostic 1 — activation read-out comparison (supports RESULTS.md implementation note 1).
 
 Compares three read-outs of the spreading-activation dynamics as the ranking
 signal inside the triple-signal fusion (Eq. 5), measured by gold-evidence

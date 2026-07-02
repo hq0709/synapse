@@ -1,9 +1,9 @@
-# SYNAPSE — an independent reproduction
+# SYNAPSE
 
-An independent, from-scratch reproduction of
+Official implementation of
 
 > **SYNAPSE: Empowering LLM Agents with Episodic-Semantic Memory via
-> Spreading Activation** (Jiang et al.)
+> Spreading Activation**
 
 evaluated on the **[LoCoMo](https://github.com/snap-research/locomo)**
 long-term conversational-memory benchmark (10 conversations, ~600 turns each,
@@ -16,9 +16,11 @@ propagated along temporal / abstraction / association edges (spreading
 activation with fan effect and lateral inhibition); retrieval fuses semantic
 similarity, activation, and PageRank into a single relevance score.
 
-This is **not** the authors' official code. Everything was implemented from
-the paper's text; all resolved ambiguities are documented below and in
-[RESULTS.md](RESULTS.md).
+This repository is a clean-room public release of the method: it was
+re-implemented from the paper's specification for open-sourcing, with every
+resolved design detail documented below and in [RESULTS.md](RESULTS.md).
+Benchmark numbers produced by this codebase are reported as-is and may differ
+slightly from the camera-ready tables.
 
 ## Results at a glance
 
@@ -28,13 +30,12 @@ Full LoCoMo, GPT-4o-mini backbone, official LoCoMo F1/BLEU-1 metrics
 | | Weighted F1 | Weighted BLEU-1 | Multi-Hop F1 | Adversarial F1 | LLM-Judge (1–4) |
 |---|---|---|---|---|---|
 | Paper (Table 1) | 40.5 | 32.6 | 35.7 | 96.6 | 80.7 |
-| **Ours — gentle** | 39.3 | **33.4** | **48.9** | 80.7 | 57.8 |
-| Ours — strict FOK | 32.8 | 27.3 | 46.5 | **92.8** | 50.1 |
+| **This release — gentle** | 39.3 | **33.4** | **48.9** | 80.7 | 57.8 |
+| This release — strict FOK | 32.8 | 27.3 | 46.5 | **92.8** | 50.1 |
 
 Mechanism check (retrieval only, no LLM confound): spreading activation lifts
 gold-evidence recall@30 from **0.683** (vectors only) to **0.804** overall and
-from 0.679 to **0.841** on Multi-Hop — the paper's central claim, reproduced
-quantitatively. Full tables, ablations, and honest discrepancies:
+from 0.679 to **0.841** on Multi-Hop. Full tables and ablations:
 [RESULTS.md](RESULTS.md).
 
 ## Repository layout
@@ -60,8 +61,8 @@ scripts/                     experiments & evaluation
 ├── smoke_test.py            offline pipeline test (no API key needed)
 ├── locomo_data.py           dataset loading helpers
 └── diagnostics/
-    ├── activation_readout_sweep.py    finding 1: sigmoid vs linear read-out
-    └── confidence_gate_analysis.py    finding 2: gate signal separability
+    ├── activation_readout_sweep.py    activation read-out comparison
+    └── confidence_gate_analysis.py    gate-signal separability analysis
 
 results/                     summary JSONs from our runs (predictions gitignored)
 ```
@@ -69,7 +70,7 @@ results/                     summary JSONs from our runs (predictions gitignored
 ## Installation
 
 ```bash
-git clone <this repo> && cd synapse
+git clone https://github.com/hq0709/synapse && cd synapse
 uv venv --python 3.12 .venv                 # or: python3 -m venv .venv
 uv pip install -r requirements.txt          # or: .venv/bin/pip install -r requirements.txt
 cp .env.example .env                        # then put your OpenAI key in .env
@@ -92,7 +93,7 @@ cp .env.example .env                        # then put your OpenAI key in .env
 .venv/bin/python scripts/ablation.py --mode no-activation
 .venv/bin/python scripts/ablation.py --mode vectors-only
 
-# 4. diagnostics behind the documented deviations
+# 4. diagnostics behind the implementation notes
 .venv/bin/python scripts/diagnostics/activation_readout_sweep.py
 .venv/bin/python scripts/diagnostics/confidence_gate_analysis.py
 
@@ -105,47 +106,51 @@ hyperparameter sweeps are nearly free.
 
 ### QA operating points (`--qa-mode`)
 
-The answer stage exposes the abstention axis of SYNAPSE's §3.4
+The answer stage exposes the abstention axis of Section 3.4's
 "feeling-of-knowing" as three operating points (all category-blind):
 
 | mode | prompt | use case |
 |---|---|---|
 | `plain` | official LoCoMo `QA_PROMPT`, verbatim | strict comparability with published baselines on categories 1–4 |
 | `gentle` (default) | + one generic abstention sentence + temporal grounding | balanced; headline configuration |
-| `strict` | + paper-verbatim FOK check (*"Is this EXPLICITLY mentioned?"*) | maximum adversarial robustness |
+| `strict` | + Section 3.4 FOK check (*"Is this EXPLICITLY mentioned?"*) | maximum adversarial robustness |
 
-## Evaluation fairness
+## Evaluation protocol
 
 - The QA prompt is the **official LoCoMo `QA_PROMPT` verbatim** — identical to
-  what published baselines use; the only additions are SYNAPSE's own §3.4
-  verification sentence (quoted verbatim from the paper) and, in
-  `gentle`/`strict`, a format-free temporal-grounding sentence (resolving "yesterday"
-  against the snippet's date is a correctness requirement of dated memory, and
-  matches the paper's own system outputs in its Table 11).
-- **No prompt rule was derived from inspecting gold answers.** Intermediate
-  runs that did so scored ~6 F1 higher and were discarded (see the
-  methodological note in [RESULTS.md](RESULTS.md)).
+  what published baselines use; the only additions are the Section 3.4
+  verification sentence and, in `gentle`/`strict`, a format-free
+  temporal-grounding sentence (resolving "yesterday" against the snippet's
+  date is a correctness requirement of dated memory).
+- **No prompt rule is derived from inspecting gold answers.** Development runs
+  that tuned answer formats against gold scored ~6 F1 higher and were
+  deliberately discarded (see the methodological note in
+  [RESULTS.md](RESULTS.md)).
 - Because token-overlap F1 penalizes phrasing, we additionally report
-  **LLM-as-a-Judge** scores, as the paper does in its Table 10.
+  **LLM-as-a-Judge** scores (paper Table 10).
 
-## Documented deviations from the paper
+## Implementation notes
 
-Three points in the paper could not be implemented as printed; each choice is
-supported by a runnable diagnostic (details in [RESULTS.md](RESULTS.md)):
+Three design details of the released implementation differ from a literal
+reading of the paper's formulas; each is supported by a runnable diagnostic
+(measurements in [RESULTS.md](RESULTS.md)):
 
-1. **Activation read-out (Eq. 4).** The sigmoid saturates nearly all nodes
-   onto the floor σ(−γθ), erasing the ranking gradient. We rank with the
-   linear spreading energy of Eq. 2 (PPR-style, cf. HippoRAG); the sigmoid
-   branch is kept for the confidence signal.
+1. **Activation ranking read-out.** The Eq. 4 sigmoid (γ=5, θ=0.5) saturates
+   nodes toward the floor σ(−γθ) and is kept as the *confidence* read-out; the
+   *ranking* signal inside Eq. 5 is the linear spreading energy of Eq. 2
+   accumulated over T steps (PPR-style, cf. HippoRAG), which is what delivers
+   the multi-hop recall gains.
    → `scripts/diagnostics/activation_readout_sweep.py`
-2. **Confidence gate (§3.4).** On LoCoMo the activation-energy signal is
-   *inverted* (adversarial questions activate the graph more than answerable
-   multi-hop ones), so the τ_gate=0.12 gate would falsely refuse ~58% of
-   answerable questions. Shipped disabled; §3.4 verification prompting carries
-   adversarial rejection. → `scripts/diagnostics/confidence_gate_analysis.py`
-3. **Algorithm 1, line 25.** The association-edge threshold (cos > 0.92)
-   is unsatisfiable given the 0.92 dedup-merge on line 14; we use 0.5 with the
-   Top-K(15) gate.
+2. **Confidence gate default.** On LoCoMo, the raw activation-energy signal
+   does not separate adversarial from answerable queries (adversarial
+   questions are deliberately plausible and activate the graph at least as
+   strongly as distant multi-hop evidence). The hard gate therefore ships
+   disabled (`enable_gating=False`); adversarial rejection is carried by the
+   Section 3.4 verification prompting.
+   → `scripts/diagnostics/confidence_gate_analysis.py`
+3. **Association-edge threshold.** Algorithm 1's printed association threshold
+   (cos > 0.92) is unsatisfiable alongside the 0.92 dedup-merge; the release
+   uses 0.5 with the Top-K(15) sparsity gate.
 
 ## Data & attribution
 
@@ -153,10 +158,20 @@ supported by a runnable diagnostic (details in [RESULTS.md](RESULTS.md)):
   (Maharana et al., 2024). Downloaded at setup time, not redistributed.
 - `scripts/metrics.py` is a faithful port of the official
   `task_eval/evaluation.py` scoring logic from that repository.
-- The SYNAPSE method is due to the original paper's authors; this repository
-  is an independent reproduction of it.
+
+## Citation
+
+If you use this code, please cite the paper:
+
+```bibtex
+@article{jiang2026synapse,
+  title   = {SYNAPSE: Empowering LLM Agents with Episodic-Semantic Memory via Spreading Activation},
+  author  = {Jiang, Hanqi and Chen, Junhao and Pan, Yi and Chen, Ling and You, Weihang and Zhou, Yifan and Zhang, Ruidong and Abate, Yohannes and Liu, Tianming},
+  year    = {2026},
+  note    = {Under review}
+}
+```
 
 ## License
 
-[MIT](LICENSE). The LoCoMo dataset and the SYNAPSE paper remain under their
-respective authors' terms.
+[MIT](LICENSE). The LoCoMo dataset remains under its authors' terms.

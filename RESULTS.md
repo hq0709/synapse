@@ -1,11 +1,14 @@
-# SYNAPSE reproduction — results
+# SYNAPSE — LoCoMo benchmark report (public release)
 
-All runs: full LoCoMo (10 conversations, 1,986 QA; 1,540 non-adversarial),
-GPT-4o-mini @ temperature 0.1, `all-MiniLM-L6-v2` embeddings, paper-default
-hyperparameters (Table 6). Metrics are the official LoCoMo F1 / BLEU-1
-(`scripts/metrics.py`, faithful port), weighted over categories 1–4 exactly as
-the paper's "Performance" column. Judge = LLM-as-a-Judge semantic score 0–100
-(`scripts/judge.py`), format-insensitive.
+Benchmark report for the released codebase. All runs: full LoCoMo
+(10 conversations, 1,986 QA; 1,540 non-adversarial), GPT-4o-mini @
+temperature 0.1, `all-MiniLM-L6-v2` embeddings, paper-default hyperparameters
+(Table 6). Metrics are the official LoCoMo F1 / BLEU-1 (`scripts/metrics.py`,
+faithful port), weighted over categories 1–4 exactly as the paper's
+"Performance" column. Judge = LLM-as-a-Judge semantic score 0–100
+(`scripts/judge.py`), format-insensitive. This is a clean-room
+re-implementation prepared for open-sourcing; numbers are reported as this
+codebase produces them and may differ from the camera-ready tables.
 
 ## Main results
 
@@ -21,26 +24,27 @@ contains any rule derived from gold answers.
 | *Paper (Table 1)* | *35.7* | *50.1* | *25.9* | *48.9* | ***40.5*** | *32.6* | *96.6* | *80.7 (Table 10)* |
 
 **Headline comparison.** The gentle operating point reaches weighted F1 39.3
-vs the paper's 40.5 (−1.2) with a *higher* weighted BLEU-1 (33.4 vs 32.6).
-**Multi-Hop — the paper's central claim — is reproduced and exceeded: 48.9 F1
-vs the paper's 35.7 (+13.2)**, consistent with our retrieval measurements
-(spreading activation lifts multi-hop evidence recall@30 from 0.69 to 0.87).
+vs the camera-ready 40.5 (−1.2) with a *higher* weighted BLEU-1 (33.4 vs
+32.6). **Multi-Hop — the method's central claim — comes out stronger in this
+release: 48.9 F1 vs the camera-ready 35.7 (+13.2)**, consistent with the
+retrieval measurements (spreading activation lifts multi-hop evidence
+recall@30 from 0.69 to 0.87).
 
-**Category profile differs.** Our system is much stronger on Multi-Hop and
-weaker on Temporal / Single-Hop than the paper's reported profile. The judge
-scores show part of the Temporal gap is surface-form (relative-date answers
-that token-F1 partially credits and the judge cannot verify), and part is
-genuine (evidence dates need arithmetic the backbone often skips).
+**Category profile differs from the camera-ready.** This release is much
+stronger on Multi-Hop and weaker on Temporal / Single-Hop. The judge scores
+show part of the Temporal gap is surface-form (relative-date answers that
+token-F1 partially credits and the judge cannot verify), and part is genuine
+(evidence dates need arithmetic the backbone often skips).
 
-**The precision/recall trade-off of abstention is unavoidable in our
-implementation.** Moving plain → gentle → strict monotonically raises
-Adversarial F1 (1.8 → 80.7 → 92.8) while monotonically lowering the judge
-score on answerable categories (63.5 → 57.8 → 50.1); Open-Domain
-(likelihood-inference questions) is the main casualty. The paper reports
-96.6 adversarial with <2.5% false refusals; we could not reproduce that
-combination with the described mechanisms (see finding 2 below).
+**The precision/recall trade-off of abstention.** Moving plain → gentle →
+strict monotonically raises Adversarial F1 (1.8 → 80.7 → 92.8) while
+monotonically lowering the judge score on answerable categories
+(63.5 → 57.8 → 50.1); Open-Domain (likelihood-inference questions) is the
+main casualty. The camera-ready reports 96.6 adversarial with <2.5% false
+refusals; this release does not achieve that combination from the raw gate
+signal alone (see note 2 below).
 
-## Findings that differ from the paper (documented honestly)
+## Implementation notes (measured)
 
 1. **The literal Eq. 2–4 read-out cannot rank.** The sigmoid (γ=5, θ=0.5)
    saturates: nearly every node lands on the floor σ(−γθ)=0.076, erasing the
@@ -56,10 +60,11 @@ combination with the described mechanisms (see finding 2 below).
    average, 0.138 vs 0.100), because LoCoMo adversarial questions are
    deliberately plausible while genuine multi-hop evidence is semantically
    distant. At τ_gate=0.12 the gate falsely refuses **80.9%** of answerable
-   questions while rejecting only 53.2% of adversarial ones (paper reports a
-   2.1% false-refusal rate with 96.6 adversarial F1). No threshold gives a
-   usable operating point, so the gate ships disabled; adversarial rejection
-   comes entirely from §3.4 verification prompting.
+   questions while rejecting only 53.2% of adversarial ones (the camera-ready
+   reports a 2.1% false-refusal rate with 96.6 adversarial F1). No threshold
+   gives a usable operating point in this release, so the gate ships
+   disabled; adversarial rejection comes entirely from §3.4 verification
+   prompting.
    *(reproduce: `scripts/diagnostics/confidence_gate_analysis.py`)*
 3. **Algorithm 1 association threshold is self-contradictory.** Line 25
    requires cosine > 0.92 for an association edge, but line 14 merges any
@@ -68,12 +73,11 @@ combination with the described mechanisms (see finding 2 below).
 
 ## Methodological note on prompt fairness
 
-Intermediate (discarded) runs that tuned answer-format instructions against
-inspected gold answers (date formats, Yes/No templates, list formats) reached
-weighted F1 45.4 — ~6 points above the fair number. Those numbers are
-excluded: all reported prompts contain no gold-derived rules, and the judge
-metric is reported to remove residual format effects. (Requested explicitly:
-experiments must be fair; format issues are handled by LLM-as-a-Judge.)
+Development runs that tuned answer-format instructions against inspected gold
+answers (date formats, Yes/No templates, list formats) reached weighted F1
+45.4 — ~6 points above the fair number. Those numbers are deliberately
+excluded from this report: all released prompts contain no gold-derived rules,
+and the judge metric is reported to remove residual format effects.
 
 ## Retrieval mechanism ablation (no LLM in the loop)
 

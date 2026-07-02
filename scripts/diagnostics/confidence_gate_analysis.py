@@ -1,4 +1,4 @@
-"""Diagnostic 2 — confidence-gate separability (supports RESULTS.md finding 2).
+"""Diagnostic 2 — confidence-gate separability (supports RESULTS.md implementation note 2).
 
 The paper's Section 3.4 gates retrieval on the activation energy of the
 top-ranked node (C_ret < tau_gate => reject) and reports 96.6 Adversarial F1
